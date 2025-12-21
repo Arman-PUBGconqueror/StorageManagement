@@ -1,0 +1,171 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using StorageManagement.Data;
+using StorageManagement.Models;
+
+namespace StorageManagement.Controllers
+{
+    public class ProductsController(StorageContext context) : Controller
+    {
+
+        // GET: Products
+        // Search by name or category
+        public async Task<IActionResult> Index(string? search)
+        {
+            var query = context.Products.AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                query = query.Where(p =>
+                    p.Name.Contains(search) ||
+                    p.Category.Contains(search));
+            }
+
+            return View(await query.ToListAsync());
+        }
+
+        // GET: Products/Details/5
+        public async Task<IActionResult> Details(int? id)
+        {
+            if (id == null) return NotFound();
+
+            var product = await context.Products.FirstOrDefaultAsync(p => p.Id == id);
+            if (product == null) return NotFound();
+
+            return View(product);
+        }
+
+        // GET: Products/Create
+        public IActionResult Create()
+        {
+            return View();
+        }
+
+        // POST: Products/Create
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create([Bind("Name,Category,Quantity,MinimumQuantity")] Product product)
+        {
+            if (ModelState.IsValid)
+            {
+                if (product.Quantity < 0)
+                {
+                    ModelState.AddModelError("", "Quantity can not be negative.");
+                    return View(product);
+                }
+
+                if (product.MinimumQuantity < 0)
+                {
+                    ModelState.AddModelError("", "Minimum Quantity can not be negative.");
+                    return View(product);
+                }                
+
+                if (await context.Products.AnyAsync(
+                    p => p.Name == product.Name &&
+                    p.Category == product.Category))
+                {
+                    ModelState.AddModelError("", "This product already exists.");
+                    return View(product);
+                }
+
+                // System-controlled logic
+                product.LastOutOfStockDate =
+                    product.Quantity == 0 ? DateTime.UtcNow : null;
+
+                context.Add(product);
+                await context.SaveChangesAsync();
+
+                if (product.Quantity != 0)
+                {
+                    StockOperation stockOperation = new StockOperation
+                    {
+                        ProductId = product.Id,
+                        ChangeAmount = product.Quantity,
+                        OperationDate = DateTime.UtcNow,
+                        Description = "New Product"
+                    };
+
+                    context.Add(stockOperation);
+                    await context.SaveChangesAsync();
+                }
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            return View(product);
+        }
+
+        // GET: Products/Edit/5
+        public async Task<IActionResult> Edit(int? id)
+        {
+            if (id == null) return NotFound();
+
+            var product = await context.Products.FindAsync(id);
+            if (product == null) return NotFound();
+
+            return View(product);
+        }
+
+        // POST: Products/Edit/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,Category,Quantity,MinimumQuantity")] Product edited)
+        {
+            if (id != edited.Id) return NotFound();
+
+            if (ModelState.IsValid && edited.Quantity >= 0 && edited.MinimumQuantity >= 0)
+            {
+                var product = await context.Products.FindAsync(id);
+                if (product == null) return NotFound();
+
+                // Detect transition to out-of-stock
+                if (product.Quantity > 0 && edited.Quantity == 0)
+                {
+                    product.LastOutOfStockDate = DateTime.UtcNow;
+                }
+
+                product.Name = edited.Name;
+                product.Category = edited.Category;
+                product.Quantity = edited.Quantity;
+                product.MinimumQuantity = edited.MinimumQuantity;
+
+                await context.SaveChangesAsync();
+                return RedirectToAction(nameof(Index));
+            }
+
+            return View(edited);
+        }
+
+        // GET: Products/Delete/5
+        public async Task<IActionResult> Delete(int? id)
+        {
+            if (id == null) return NotFound();
+
+            var product = await context.Products.FirstOrDefaultAsync(p => p.Id == id);
+            if (product == null) return NotFound();
+
+            return View(product);
+        }
+
+        // POST: Products/Delete/5
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var product = await context.Products.FindAsync(id);
+            if (product != null)
+            {
+                if (product.Quantity != 0)
+                {
+                    ModelState.AddModelError("", "Cannot delete a product with non-zero quantity.");
+                    return View(product);
+                }
+
+                context.Products.Remove(product);
+                await context.SaveChangesAsync();
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+    }
+}

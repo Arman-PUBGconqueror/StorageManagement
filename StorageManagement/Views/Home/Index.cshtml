@@ -1,8 +1,115 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model StorageManagement.ViewModels.HomeVm
+
+@if (!string.IsNullOrEmpty(ViewBag.LowStockTicker))
+{
+    <div id="lowStockBar" class="low-stock-bar bg-warning text-dark p-2 border mb-3 position-relative">
+        <!-- Ticker / Collapsed state -->
+        <div id="ticker" class="ticker-content">@ViewBag.LowStockTicker</div>
+
+        <!-- Expanded header -->
+        <div id="lowStockTitle" class="low-stock-title text-center fw-bold mb-2" style="display:none;">
+            Low Stock Products
+        </div>
+
+        <!-- Expanded list (hidden by default) -->
+        <div id="lowStockList" class="low-stock-list">
+            <ul class="mb-0 mt-2">
+                @foreach (var p in Model.LowStockProducts)
+                {
+                    <li>
+                        @p.Name - Quantity: @p.Quantity
+                        @if (p.Quantity == 0)
+                        {
+                            <strong>(OUT OF STOCK)</strong>
+                        }
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<!-- Total Products Display -->
+<div class="text-center mb-3">
+    <h5>Total Products in Inventory: @Model.TotalProducts</h5>
 </div>
+
+<div class="card shadow-sm mt-4 mx-auto" style="max-width:600px;">
+    <div class="card-body">
+        <h5 class="card-title">Download Reports</h5>
+        <form asp-controller="Reports" asp-action="Download" method="post">
+
+            <!-- Report type -->
+            <div class="mb-3">
+                <label class="form-label">Report Type</label>
+                <select id="reportType"
+                        name="ReportType"
+                        class="form-select"
+                        onchange="onReportTypeChange()">
+                    <option value="">-- Select --</option>
+                    <option value="AllInventory">All Inventory</option>
+                    <option value="LowStock">Low Stock Products</option>
+                    <option value="ByCategory">By Category</option>
+                    <option value="ProductOperations">Operations of a Product</option>
+                </select>
+            </div>
+
+            <!-- Category -->
+            <div class="mb-3" id="categoryBox" style="display:none;">
+                <label class="form-label">Category</label>
+                <select name="Category" class="form-select">
+                    <option value="">-- Select Category --</option>
+                    @foreach (var c in Model.ReportRequestVm.Categories)
+                    {
+                        <option value="@c">@c</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Product -->
+            <div class="mb-3" id="productBox" style="display:none;">
+                <label class="form-label">Product</label>
+                <select name="ProductId" class="form-select">
+                    <option value="">-- Select Product --</option>
+                    @foreach (var p in Model.ReportRequestVm.Products)
+                    {
+                        <option value="@p.Id">@p.Name</option>
+                    }
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">
+                Download Excel
+            </button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var bar = document.getElementById('lowStockBar');
+        var title = document.getElementById('lowStockTitle');
+        if (bar) {
+            bar.addEventListener('click', function () {
+                bar.classList.toggle('expanded');
+                if (bar.classList.contains('expanded')) {
+                    bar.style.top = '30%'; // moves down from top to 30% viewport
+                    title.style.display = 'block';
+                } else {
+                    bar.style.top = '0';
+                    title.style.display = 'none';
+                }
+            });
+        }
+
+        function onReportTypeChange() {
+            const type = document.getElementById("reportType").value;
+
+            document.getElementById("categoryBox").style.display =
+                type === "ByCategory" ? "block" : "none";
+
+            document.getElementById("productBox").style.display =
+                type === "ProductOperations" ? "block" : "none";
+        }
+    </script>
+}
