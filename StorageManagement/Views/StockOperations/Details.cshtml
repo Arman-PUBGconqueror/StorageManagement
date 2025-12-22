@@ -4,44 +4,45 @@
     ViewData["Title"] = "Details";
 }
 
-<h1>Details</h1>
+<div class="container-fluid py-4" style="background-color:#121212; min-height:100vh; color:#eee;">
 
-<div>
-    <h4>StockOperation</h4>
-    <hr />
-    <dl class="row">
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Product)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Product.Name)
-        </dd>
-        <dt class="col-sm-2">
-            Category
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Product.Category)
-        </dd>
-        <dt class="col-sm-2">
-            Change Amount
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.ChangeAmount)
-        </dd>
-        <dt class="col-sm-2">
-            Operation Date
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.OperationDate)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Description)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Description)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Index">Back to List</a>
+    <div class="card shadow-sm mx-auto" style="max-width:700px; background-color:#1E1E1E;">
+        <div class="card-body">
+            <h3 class="card-title mb-3">Stock Operation Details</h3>
+
+            <dl class="row mb-0">
+                <dt class="col-sm-4 text-secondary">Product</dt>
+                <dd class="col-sm-8">@Model.Product.Name</dd>
+
+                <dt class="col-sm-4 text-secondary">Category</dt>
+                <dd class="col-sm-8">@Model.Product.Category</dd>
+
+                <dt class="col-sm-4 text-secondary">Change Amount</dt>
+                <dd class="col-sm-8">
+                    @if (Model.ChangeAmount > 0)
+                    {
+                        <span class="text-success fw-bold">▲ @Model.ChangeAmount</span>
+                    }
+                    else if (Model.ChangeAmount < 0)
+                    {
+                        <span class="text-danger fw-bold">▼ @Math.Abs(Model.ChangeAmount)</span>
+                    }
+                    else
+                    {
+                        <span>@Model.ChangeAmount</span>
+                    }
+                </dd>
+
+                <dt class="col-sm-4 text-secondary">Operation Date</dt>
+                <dd class="col-sm-8">@Model.OperationDate.ToString("yyyy-MM-dd HH:mm")</dd>
+
+                <dt class="col-sm-4 text-secondary">Description</dt>
+                <dd class="col-sm-8">@Model.Description</dd>
+            </dl>
+        </div>
+
+        <div class="card-footer d-flex justify-content-between bg-dark border-top">
+            <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+        </div>
+    </div>
 </div>

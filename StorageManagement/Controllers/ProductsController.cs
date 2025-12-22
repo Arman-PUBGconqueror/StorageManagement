@@ -21,7 +21,7 @@ namespace StorageManagement.Controllers
                     p.Category.Contains(search));
             }
 
-            return View(await query.ToListAsync());
+            return View(await query.OrderByDescending(p => p.Id).ToListAsync());
         }
 
         // GET: Products/Details/5
@@ -81,7 +81,7 @@ namespace StorageManagement.Controllers
                     {
                         ProductId = product.Id,
                         ChangeAmount = product.Quantity,
-                        OperationDate = DateTime.UtcNow,
+                        OperationDate = DateTime.UtcNow.AddHours(3.5),
                         Description = "New Product"
                     };
 
