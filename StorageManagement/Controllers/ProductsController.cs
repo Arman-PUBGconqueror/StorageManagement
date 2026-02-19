@@ -16,8 +16,8 @@ namespace StorageManagement.Controllers
             if (!string.IsNullOrWhiteSpace(search))
             {
                 query = query.Where(p =>
-                    p.Name.Contains(search) ||
-                    p.Category.Contains(search));
+                    EF.Functions.Like(p.Name, $"%{search}%") ||
+                    EF.Functions.Like(p.Category, $"%{search}%"));
             }
 
             return View(await query.OrderByDescending(p => p.Id).ToListAsync());

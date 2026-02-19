@@ -13,17 +13,19 @@ namespace StorageManagement.Controllers
         // GET: StockOperations
         public async Task<IActionResult> Index(string? searchString)
         {
-            IIncludableQueryable<StockOperation, Product> storageContext = context.StockOperations.Include(s => s.Product);
+            var storageContext = context.StockOperations
+                .Include(s => s.Product)
+                .AsQueryable();
 
             if (!string.IsNullOrEmpty(searchString))
             {
-                storageContext = (IIncludableQueryable<StockOperation, Product>)storageContext
-                    .Where(s => s.Product.Name.Contains(searchString) || s.Product.Category.Contains(searchString));
+                storageContext = storageContext.Where(s =>
+                    EF.Functions.Like(s.Product.Name, $"%{searchString}%") ||
+                    EF.Functions.Like(s.Product.Category, $"%{searchString}%"));
             }
 
             return View(await storageContext.OrderByDescending(o => o.OperationDate).ToListAsync());
         }
-
 
         // GET: StockOperations/Details/5
         public async Task<IActionResult> Details(int? id)

@@ -1,4 +1,10 @@
-﻿<div class="container-fluid py-4" style="background-color:#121212; min-height:100vh; color:#eee;">
+﻿@model IEnumerable<StorageManagement.Models.StockOperation>
+
+@{
+    ViewData["Title"] = "تراکنش های انبار";
+}
+
+<div class="container-fluid py-4" style="background-color:#121212; min-height:100vh; color:#eee;">
 
     <h1 class="mb-4 text-center">تراکنش‌های انبار</h1>
 
@@ -7,8 +13,8 @@
 
         <form asp-action="Index" method="get" class="d-flex flex-wrap g-2 justify-content-center">
             <input type="text"
-                   name="search"
-                   value="@Context.Request.Query["search"]"
+                   name="searchString"
+                   value="@Context.Request.Query["searchString"]"
                    class="form-control me-2"
                    style="width:250px;"
                    placeholder="جستجو بر اساس نام یا دسته‌بندی..." />
