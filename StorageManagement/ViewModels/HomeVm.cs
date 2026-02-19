@@ -11,4 +11,5 @@ public class HomeVm
 
     public int ExpiredProductsCount { get; set; }
     public int ExpiringSoonProductsCount { get; set; }
+    public int LowStockProductsCount { get; set; }
 }

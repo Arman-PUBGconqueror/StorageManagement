@@ -44,6 +44,8 @@ namespace StorageManagement.Controllers
 
             int totalProducts = await context.Products.CountAsync();
 
+            int lowStockProductsCount = await context.Products.Where(p => p.Quantity < p.MinimumQuantity).CountAsync();
+
             int expiredCount = await context.Products
                 .CountAsync(p => p.ExpirationDate.HasValue &&
                                  p.ExpirationDate.Value < DateTime.Today);
@@ -59,7 +61,8 @@ namespace StorageManagement.Controllers
                 ReportRequestVm = reportRequestVm,
                 TotalProducts = totalProducts,
                 ExpiredProductsCount = expiredCount,
-                ExpiringSoonProductsCount = expiringSoonCount
+                ExpiringSoonProductsCount = expiringSoonCount,
+                LowStockProductsCount = lowStockProductsCount
             });
         }
 
