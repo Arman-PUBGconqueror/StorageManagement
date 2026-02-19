@@ -1,28 +1,46 @@
 ﻿@model StorageManagement.Models.Product
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "جزئیات محصول";
 }
 
 <div class="container-fluid py-4" style="background-color:#121212; min-height:100vh; color:#eee;">
 
     <div class="card shadow-sm mx-auto" style="max-width:700px; background-color:#1E1E1E;">
         <div class="card-body">
-            <h3 class="card-title mb-3">Product Details</h3>
+            <h3 class="card-title mb-3">جزئیات محصول</h3>
             <dl class="row mb-0">
-                <dt class="col-sm-4 text-secondary">Name</dt>
+                <dt class="col-sm-4 text-secondary">نام محصول</dt>
                 <dd class="col-sm-8">@Model.Name</dd>
 
-                <dt class="col-sm-4 text-secondary">Category</dt>
+                <dt class="col-sm-4 text-secondary">دسته‌بندی</dt>
                 <dd class="col-sm-8">@Model.Category</dd>
 
-                <dt class="col-sm-4 text-secondary">Quantity</dt>
+                <dt class="col-sm-4 text-secondary">موجودی</dt>
                 <dd class="col-sm-8">@Model.Quantity</dd>
 
-                <dt class="col-sm-4 text-secondary">Minimum Quantity</dt>
+                <dt class="col-sm-4 text-secondary">حداقل موجودی</dt>
                 <dd class="col-sm-8">@Model.MinimumQuantity</dd>
 
-                <dt class="col-sm-4 text-secondary">Last Out Of Stock</dt>
+                <dt class="col-sm-4 text-secondary">قیمت (ریال)</dt>
+                <dd class="col-sm-8">@Model.Price.ToString("N0")</dd>
+
+                <dt class="col-sm-4 text-secondary">تاریخ انقضا</dt>
+                <dd class="col-sm-8">
+                    @if (Model.ExpirationDate.HasValue)
+                    {
+                        @Model.ExpirationDate.Value.ToString("yyyy-MM-dd")
+                    }
+                    else
+                    {
+                        <span>-</span>
+                    }
+                </dd>
+
+                <dt class="col-sm-4 text-secondary">محل نگهداری</dt>
+                <dd class="col-sm-8">@Model.Location</dd>
+
+                <dt class="col-sm-4 text-secondary">آخرین تاریخ اتمام موجودی</dt>
                 <dd class="col-sm-8">
                     @if (Model.LastOutOfStockDate.HasValue)
                     {
@@ -37,8 +55,8 @@
         </div>
 
         <div class="card-footer d-flex justify-content-between bg-dark border-top">
-            <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-primary">Edit</a>
-            <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+            <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-primary">ویرایش</a>
+            <a asp-action="Index" class="btn btn-secondary">بازگشت به لیست</a>
         </div>
     </div>
 </div>

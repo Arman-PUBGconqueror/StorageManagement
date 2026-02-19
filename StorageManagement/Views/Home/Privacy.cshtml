@@ -1,6 +1,69 @@
 ﻿@{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "حریم خصوصی";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+@section Styles {
+    <style>
+        .fade-section {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s ease;
+        }
+
+        .fade-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+}
+
+<div class="container text-light py-5">
+
+    <h2 class="mb-4 text-center">@ViewData["Title"]</h2>
+
+    <div class="fade-section mb-5">
+        <h5>جمع‌آوری اطلاعات</h5>
+        <p>
+            این نرم‌افزار تنها اطلاعات مربوط به محصولات، موجودی و عملیات انبار را ذخیره می‌کند.
+            هیچ‌گونه اطلاعات شخصی کاربران جمع‌آوری نمی‌شود.
+        </p>
+    </div>
+
+    <div class="fade-section mb-5">
+        <h5>حفاظت از داده‌ها</h5>
+        <p>
+            تمامی اطلاعات در پایگاه داده داخلی سیستم ذخیره شده و دسترسی به آن محدود به کاربر سیستم می‌باشد.
+        </p>
+    </div>
+
+    <div class="fade-section mb-5">
+        <h5>هدف استفاده از اطلاعات</h5>
+        <p>
+            اطلاعات صرفاً جهت مدیریت موجودی، گزارش‌گیری و کنترل تاریخ انقضا محصولات استفاده می‌شود.
+        </p>
+    </div>
+
+    <div class="fade-section">
+        <h5>مسئولیت کاربر</h5>
+        <p>
+            کاربر موظف است از اطلاعات سیستم نسخه پشتیبان تهیه کرده و از دسترسی غیرمجاز جلوگیری نماید.
+        </p>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+        const sections = document.querySelectorAll('.fade-section');
+
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        });
+
+        sections.forEach(section => observer.observe(section));
+    </script>
+}

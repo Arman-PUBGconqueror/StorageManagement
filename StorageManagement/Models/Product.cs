@@ -21,4 +21,10 @@ public class Product
     public int MinimumQuantity { get; set; }
 
     public DateTime? LastOutOfStockDate { get; set; }
+
+    public decimal Price { get; set; } = 0;
+
+    public DateTime? ExpirationDate { get; set; }
+
+    public string Location { get; set; } = string.Empty;
 }

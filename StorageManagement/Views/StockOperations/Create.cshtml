@@ -1,7 +1,7 @@
 ﻿@model StorageManagement.Models.StockOperation
 
 @{
-    ViewData["Title"] = "Create Stock Operation";
+    ViewData["Title"] = "تراکنش انبار";
 }
 
 <div class="container py-4 text-light">
@@ -9,21 +9,21 @@
     <div class="card shadow-sm mx-auto" style="max-width:520px; background-color:#1e1e1e;">
         <div class="card-body">
 
-            <h4 class="mb-4 fw-bold">Create Stock Operation</h4>
+            <h4 class="mb-4 fw-bold">ثبت تراکنش انبار</h4>
 
             <form asp-action="Create">
 
                 <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
                 <div class="mb-3">
-                    <label class="form-label">Product</label>
+                    <label class="form-label">محصول</label>
                     <select asp-for="ProductId"
                             class="form-select bg-dark text-light border-secondary"
                             asp-items="ViewBag.ProductId"></select>
                 </div>
 
                 <div class="mb-3">
-                    <label asp-for="ChangeAmount" class="form-label"></label>
+                    <label asp-for="ChangeAmount" class="form-label">تغییر تعداد</label>
                     <input asp-for="ChangeAmount" class="form-control bg-dark text-light border-secondary" />
                     <span asp-validation-for="ChangeAmount" class="text-danger small"></span>
                 </div>
@@ -31,18 +31,18 @@
                 <input type="hidden" asp-for="OperationDate" value="@((DateTimeOffset.UtcNow + TimeSpan.FromHours(3.5)).ToString("o"))" />
 
                 <div class="mb-3">
-                    <label asp-for="Description" class="form-label"></label>
+                    <label asp-for="Description" class="form-label">توضیحات</label>
                     <input asp-for="Description" class="form-control bg-dark text-light border-secondary" />
                     <span asp-validation-for="Description" class="text-danger small"></span>
                 </div>
 
                 <div class="d-flex gap-2">
                     <button type="submit" class="btn btn-success flex-fill">
-                        Create
+                        ثبت
                     </button>
 
                     <a asp-action="Index" class="btn btn-outline-light flex-fill">
-                        Cancel
+                        بازگشت
                     </a>
                 </div>
 

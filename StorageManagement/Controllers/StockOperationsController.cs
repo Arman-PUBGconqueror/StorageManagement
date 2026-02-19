@@ -64,7 +64,7 @@ namespace StorageManagement.Controllers
             {
                 if (stockOperation.ChangeAmount == 0)
                 {
-                    ModelState.AddModelError(string.Empty, "Change amount cannot be zero");
+                    ModelState.AddModelError(string.Empty, "مقدار تغییر نمی‌تواند صفر باشد");
                     ViewData["ProductId"] = new SelectList(context.Products, "Id", "Name", stockOperation.ProductId);
                     return View(stockOperation);
                 }
@@ -73,7 +73,7 @@ namespace StorageManagement.Controllers
 
                 if (product is null)
                 {
-                    ModelState.AddModelError(string.Empty, "Selected product does not exist");
+                    ModelState.AddModelError(string.Empty, "محصول انتخاب شده موجود نیست");
                     ViewData["ProductId"] = new SelectList(context.Products, "Id", "Name", stockOperation.ProductId);
                     return View(stockOperation);
                 }
@@ -81,7 +81,7 @@ namespace StorageManagement.Controllers
                 if (stockOperation.ChangeAmount <= 0 &&
                     product.Quantity < -1 * stockOperation.ChangeAmount)
                 {
-                    ModelState.AddModelError(string.Empty, "Not enough stock to remove this amount");
+                    ModelState.AddModelError(string.Empty, "مقدار کافی موجودی برای این عملیات وجود ندارد");
                     ViewData["ProductId"] = new SelectList(context.Products, "Id", "Name", stockOperation.ProductId);
                     return View(stockOperation);
                 }

@@ -1,23 +1,23 @@
 ﻿@model StorageManagement.Models.StockOperation
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "جزئیات تراکنش انبار";
 }
 
 <div class="container-fluid py-4" style="background-color:#121212; min-height:100vh; color:#eee;">
 
     <div class="card shadow-sm mx-auto" style="max-width:700px; background-color:#1E1E1E;">
         <div class="card-body">
-            <h3 class="card-title mb-3">Stock Operation Details</h3>
+            <h3 class="card-title mb-3">@ViewData["Title"]</h3>
 
             <dl class="row mb-0">
-                <dt class="col-sm-4 text-secondary">Product</dt>
+                <dt class="col-sm-4 text-secondary">محصول</dt>
                 <dd class="col-sm-8">@Model.Product.Name</dd>
 
-                <dt class="col-sm-4 text-secondary">Category</dt>
+                <dt class="col-sm-4 text-secondary">دسته‌بندی</dt>
                 <dd class="col-sm-8">@Model.Product.Category</dd>
 
-                <dt class="col-sm-4 text-secondary">Change Amount</dt>
+                <dt class="col-sm-4 text-secondary">مقدار تغییر</dt>
                 <dd class="col-sm-8">
                     @if (Model.ChangeAmount > 0)
                     {
@@ -33,16 +33,16 @@
                     }
                 </dd>
 
-                <dt class="col-sm-4 text-secondary">Operation Date</dt>
+                <dt class="col-sm-4 text-secondary">تاریخ تراکنش</dt>
                 <dd class="col-sm-8">@Model.OperationDate.ToString("yyyy-MM-dd HH:mm")</dd>
 
-                <dt class="col-sm-4 text-secondary">Description</dt>
+                <dt class="col-sm-4 text-secondary">توضیحات</dt>
                 <dd class="col-sm-8">@Model.Description</dd>
             </dl>
         </div>
 
         <div class="card-footer d-flex justify-content-between bg-dark border-top">
-            <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+            <a asp-action="Index" class="btn btn-secondary">بازگشت به لیست</a>
         </div>
     </div>
 </div>

@@ -1,9 +1,9 @@
 ﻿<div class="container-fluid py-4" style="background-color:#121212; min-height:100vh; color:#eee;">
 
-    <h1 class="mb-4 text-center">Stock Operations</h1>
+    <h1 class="mb-4 text-center">تراکنش‌های انبار</h1>
 
     <div class="d-flex justify-content-center mb-3 flex-wrap gap-2">
-        <a asp-action="Create" class="btn btn-success btn-sm align-self-center">Create New</a>
+        <a asp-action="Create" class="btn btn-success btn-sm align-self-center">ایجاد تراکنش جدید</a>
 
         <form asp-action="Index" method="get" class="d-flex flex-wrap g-2 justify-content-center">
             <input type="text"
@@ -11,9 +11,9 @@
                    value="@Context.Request.Query["search"]"
                    class="form-control me-2"
                    style="width:250px;"
-                   placeholder="Search by name or category..." />
-            <button type="submit" class="btn btn-primary me-2 btn-sm">Search</button>
-            <a asp-action="Index" class="btn btn-secondary btn-sm">Clear</a>
+                   placeholder="جستجو بر اساس نام یا دسته‌بندی..." />
+            <button type="submit" class="btn btn-primary me-2 btn-sm">جستجو</button>
+            <a asp-action="Index" class="btn btn-secondary btn-sm">پاک کردن</a>
         </form>
     </div>
 
@@ -21,11 +21,11 @@
         <table class="table table-dark align-middle mb-0">
             <thead class="table-secondary text-dark sticky-top">
                 <tr>
-                    <th>Product</th>
-                    <th>Category</th>
-                    <th>Change</th>
-                    <th>Date</th>
-                    <th>Description</th>
+                    <th>محصول</th>
+                    <th>دسته‌بندی</th>
+                    <th>مقدار تغییر</th>
+                    <th>تاریخ</th>
+                    <th>توضیحات</th>
                     <th></th>
                 </tr>
             </thead>
@@ -44,7 +44,7 @@
                         <td>@item.OperationDate.ToString("yyyy-MM-dd HH:mm")</td>
                         <td>@item.Description</td>
                         <td>
-                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-light">Details</a>
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-light">جزئیات</a>
                         </td>
                     </tr>
                 }

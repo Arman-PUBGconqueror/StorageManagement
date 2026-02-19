@@ -1,37 +1,52 @@
 ﻿@model StorageManagement.Models.StockOperation
 
 @{
-    ViewData["Title"] = "Delete";
+    ViewData["Title"] = "حذف تراکنش انبار";
 }
 
 <div class="container-fluid py-4" style="background-color:#121212; min-height:100vh; color:#eee;">
-    <h1 class="mb-4">Delete Stock Operation</h1>
+    <h1 class="mb-4">@ViewData["Title"]</h1>
 
-    <div>
-        <h4 class="mb-3">Stock Operation Details</h4>
-        <hr class="border-secondary" />
+    <div class="card shadow-sm mx-auto" style="max-width:700px; background-color:#1E1E1E;">
+        <div class="card-body">
+            <h4 class="mb-3 text-danger">اطلاعات تراکنش انبار</h4>
+            <hr class="border-secondary" />
 
-        <dl class="row">
-            <dt class="col-sm-3">Product</dt>
-            <dd class="col-sm-9">@Html.DisplayFor(model => model.Product.Name)</dd>
+            <dl class="row mb-3">
+                <dt class="col-sm-4 text-secondary">محصول</dt>
+                <dd class="col-sm-8">@Html.DisplayFor(model => model.Product.Name)</dd>
 
-            <dt class="col-sm-3">Category</dt>
-            <dd class="col-sm-9">@Html.DisplayFor(model => model.Product.Category)</dd>
+                <dt class="col-sm-4 text-secondary">دسته‌بندی</dt>
+                <dd class="col-sm-8">@Html.DisplayFor(model => model.Product.Category)</dd>
 
-            <dt class="col-sm-3">Change Amount</dt>
-            <dd class="col-sm-9">@Html.DisplayFor(model => model.ChangeAmount)</dd>
+                <dt class="col-sm-4 text-secondary">مقدار تغییر</dt>
+                <dd class="col-sm-8">
+                    @if (Model.ChangeAmount > 0)
+                    {
+                        <span class="text-success">+@Model.ChangeAmount</span>
+                    }
+                    else if (Model.ChangeAmount < 0)
+                    {
+                        <span class="text-danger">@Model.ChangeAmount</span>
+                    }
+                    else
+                    {
+                        <span>@Model.ChangeAmount</span>
+                    }
+                </dd>
 
-            <dt class="col-sm-3">Operation Date</dt>
-            <dd class="col-sm-9">@Html.DisplayFor(model => model.OperationDate)</dd>
+                <dt class="col-sm-4 text-secondary">تاریخ تراکنش</dt>
+                <dd class="col-sm-8">@Model.OperationDate.ToString("yyyy-MM-dd HH:mm")</dd>
 
-            <dt class="col-sm-3">Description</dt>
-            <dd class="col-sm-9">@Html.DisplayFor(model => model.Description)</dd>
-        </dl>
+                <dt class="col-sm-4 text-secondary">توضیحات</dt>
+                <dd class="col-sm-8">@Html.DisplayFor(model => model.Description)</dd>
+            </dl>
 
-        <form asp-action="Delete" class="mt-3">
-            <input type="hidden" asp-for="Id" />
-            <input type="submit" value="Delete" class="btn btn-danger me-2" />
-            <a asp-action="Index" class="btn btn-secondary">Back to List</a>
-        </form>
+            <form asp-action="Delete" class="d-flex gap-2">
+                <input type="hidden" asp-for="Id" />
+                <button type="submit" class="btn btn-danger flex-fill">حذف</button>
+                <a asp-action="Index" class="btn btn-secondary flex-fill">بازگشت به لیست</a>
+            </form>
+        </div>
     </div>
 </div>

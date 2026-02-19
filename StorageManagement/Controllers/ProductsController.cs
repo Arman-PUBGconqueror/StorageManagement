@@ -9,7 +9,6 @@ namespace StorageManagement.Controllers
     {
 
         // GET: Products
-        // Search by name or category
         public async Task<IActionResult> Index(string? search)
         {
             var query = context.Products.AsQueryable();
@@ -44,27 +43,39 @@ namespace StorageManagement.Controllers
         // POST: Products/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Name,Category,Quantity,MinimumQuantity")] Product product)
+        public async Task<IActionResult> Create([Bind("Name,Category,Quantity,MinimumQuantity,Price,ExpirationDate,Location")] Product product)
         {
             if (ModelState.IsValid)
             {
                 if (product.Quantity < 0)
                 {
-                    ModelState.AddModelError("", "Quantity can not be negative.");
+                    ModelState.AddModelError("", "تعداد نمی‌تواند منفی باشد.");
                     return View(product);
                 }
 
                 if (product.MinimumQuantity < 0)
                 {
-                    ModelState.AddModelError("", "Minimum Quantity can not be negative.");
+                    ModelState.AddModelError("", "حداقل تعداد نمی‌تواند منفی باشد.");
                     return View(product);
-                }                
+                }
+
+                if (product.Price < 0)
+                {
+                    ModelState.AddModelError("", "قیمت نمی‌تواند منفی باشد.");
+                    return View(product);
+                }
+
+                if (string.IsNullOrWhiteSpace(product.Location))
+                {
+                    ModelState.AddModelError("", "محل نگهداری محصول باید مشخص شود.");
+                    return View(product);
+                }
 
                 if (await context.Products.AnyAsync(
                     p => p.Name == product.Name &&
                     p.Category == product.Category))
                 {
-                    ModelState.AddModelError("", "This product already exists.");
+                    ModelState.AddModelError("", "این محصول قبلاً ثبت شده است.");
                     return View(product);
                 }
 
@@ -82,7 +93,7 @@ namespace StorageManagement.Controllers
                         ProductId = product.Id,
                         ChangeAmount = product.Quantity,
                         OperationDate = DateTime.UtcNow.AddHours(3.5),
-                        Description = "New Product"
+                        Description = "محصول جدید"
                     };
 
                     context.Add(stockOperation);
@@ -109,14 +120,22 @@ namespace StorageManagement.Controllers
         // POST: Products/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,Category,Quantity,MinimumQuantity")] Product edited)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,Category,Quantity,MinimumQuantity,Price,ExpirationDate,Location")] Product edited)
         {
             if (id != edited.Id) return NotFound();
 
-            if (ModelState.IsValid && edited.Quantity >= 0 && edited.MinimumQuantity >= 0)
+            if (ModelState.IsValid)
             {
                 var product = await context.Products.FindAsync(id);
                 if (product == null) return NotFound();
+
+                // Validation
+                if (edited.Quantity < 0) ModelState.AddModelError("", "تعداد نمی‌تواند منفی باشد.");
+                if (edited.MinimumQuantity < 0) ModelState.AddModelError("", "حداقل تعداد نمی‌تواند منفی باشد.");
+                if (edited.Price < 0) ModelState.AddModelError("", "قیمت نمی‌تواند منفی باشد.");
+                if (string.IsNullOrWhiteSpace(edited.Location)) ModelState.AddModelError("", "محل نگهداری محصول باید مشخص شود.");
+
+                if (!ModelState.IsValid) return View(edited);
 
                 // Detect transition to out-of-stock
                 if (product.Quantity > 0 && edited.Quantity == 0)
@@ -124,10 +143,14 @@ namespace StorageManagement.Controllers
                     product.LastOutOfStockDate = DateTime.UtcNow;
                 }
 
+                // Update fields
                 product.Name = edited.Name;
                 product.Category = edited.Category;
                 product.Quantity = edited.Quantity;
                 product.MinimumQuantity = edited.MinimumQuantity;
+                product.Price = edited.Price;
+                product.ExpirationDate = edited.ExpirationDate;
+                product.Location = edited.Location;
 
                 await context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
@@ -157,7 +180,7 @@ namespace StorageManagement.Controllers
             {
                 if (product.Quantity != 0)
                 {
-                    ModelState.AddModelError("", "Cannot delete a product with non-zero quantity.");
+                    ModelState.AddModelError("", "امکان حذف محصول با موجودی غیر صفر وجود ندارد.");
                     return View(product);
                 }
 

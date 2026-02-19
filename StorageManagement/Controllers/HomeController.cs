@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using StorageManagement.Data;
 using StorageManagement.Models;
@@ -12,14 +12,29 @@ namespace StorageManagement.Controllers
         public async Task<IActionResult> Index()
         {
             var lowStockProducts = await context.Products
-                .Where(p => p.Quantity <= p.MinimumQuantity)
+                .Where(p => p.Quantity <= p.MinimumQuantity ||
+                            (p.ExpirationDate.HasValue && p.ExpirationDate.Value <= DateTime.Today.AddDays(7)))
                 .ToListAsync();
 
             // Create a single string message for the ticker
             ViewBag.LowStockTicker = string.Join(" | ",
-                lowStockProducts.Select(p => p.Quantity == 0
-                    ? $"{p.Name} is OUT OF STOCK!"
-                    : $"{p.Name} is low on stock ({p.Quantity})"));
+                lowStockProducts.Select(p =>
+                {
+                    if (p.Quantity == 0)
+                        return $"{p.Name} تمام شده است!";
+                    else if (p.Quantity <= p.MinimumQuantity)
+                        return $"{p.Name} موجودی کم دارد ({p.Quantity})";
+                    else if (p.ExpirationDate.HasValue)
+                    {
+                        if (p.ExpirationDate.Value < DateTime.Today)
+                            return $"{p.Name} منقضی شده ({p.ExpirationDate:yyyy/MM/dd})";
+                        else if (p.ExpirationDate.Value <= DateTime.Today.AddDays(7))
+                            return $"{p.Name} تاریخ انقضا نزدیک دارد ({p.ExpirationDate:yyyy/MM/dd})";
+                    }
+                    return ""; // fallback
+                }).Where(msg => !string.IsNullOrEmpty(msg))
+            );
+
 
             ReportRequestVm reportRequestVm = new ReportRequestVm
             {
@@ -29,11 +44,22 @@ namespace StorageManagement.Controllers
 
             int totalProducts = await context.Products.CountAsync();
 
+            int expiredCount = await context.Products
+                .CountAsync(p => p.ExpirationDate.HasValue &&
+                                 p.ExpirationDate.Value < DateTime.Today);
+
+            int expiringSoonCount = await context.Products
+                .CountAsync(p => p.ExpirationDate.HasValue &&
+                                 p.ExpirationDate.Value >= DateTime.Today &&
+                                 p.ExpirationDate.Value <= DateTime.Today.AddDays(7));
+
             return View(new HomeVm
             {
                 LowStockProducts = lowStockProducts,
                 ReportRequestVm = reportRequestVm,
-                TotalProducts = totalProducts
+                TotalProducts = totalProducts,
+                ExpiredProductsCount = expiredCount,
+                ExpiringSoonProductsCount = expiringSoonCount
             });
         }
 
@@ -46,6 +72,20 @@ namespace StorageManagement.Controllers
         public IActionResult Error()
         {
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        }
+
+        public IActionResult DownloadManual()
+        {
+            var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "files", "راهنمای_سیستم_مدیریت_انبار.pdf");
+
+            if (!System.IO.File.Exists(filePath))
+            {
+                TempData["ManualError"] = "فایل راهنما در حال حاضر موجود نیست.";
+                return RedirectToAction("Index");
+            }
+
+            var fileBytes = System.IO.File.ReadAllBytes(filePath);
+            return File(fileBytes, "application/pdf", "راهنمای_سیستم_مدیریت_انبار.pdf");
         }
     }
 }

@@ -1,11 +1,11 @@
 ﻿@model StorageManagement.Models.StockOperation
 
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "ویرایش تراکنش انبار";
 }
 
 <div class="container-fluid py-4" style="background-color:#121212; min-height:100vh; color:#eee;">
-    <h1 class="mb-4">Edit Stock Operation</h1>
+    <h1 class="mb-4">@ViewData["Title"]</h1>
 
     <div class="row">
         <div class="col-md-4">
@@ -14,12 +14,12 @@
                 <input type="hidden" asp-for="Id" />
 
                 <div class="mb-3">
-                    <label class="form-label">Product</label>
+                    <label class="form-label">محصول</label>
                     <select asp-for="ProductId" class="form-select bg-dark text-light border-secondary" asp-items="ViewBag.ProductId"></select>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Change Amount</label>
+                    <label class="form-label">مقدار تغییر</label>
                     <input asp-for="ChangeAmount" class="form-control bg-dark text-light border-secondary" />
                     <span asp-validation-for="ChangeAmount" class="text-danger"></span>
                 </div>
@@ -27,17 +27,17 @@
                 <input type="hidden" asp-for="OperationDate" value="@DateTime.UtcNow.ToString("o")" />
 
                 <div class="mb-3">
-                    <label asp-for="Description" class="form-label"></label>
+                    <label asp-for="Description" class="form-label">توضیحات</label>
                     <input asp-for="Description" class="form-control bg-dark text-light border-secondary" />
                     <span asp-validation-for="Description" class="text-danger"></span>
                 </div>
 
                 <div class="mb-3">
-                    <input type="submit" value="Save" class="btn btn-success w-100" />
+                    <input type="submit" value="ذخیره تغییرات" class="btn btn-success w-100" />
                 </div>
             </form>
 
-            <a asp-action="Index" class="btn btn-secondary mt-2 w-100">Back to List</a>
+            <a asp-action="Index" class="btn btn-secondary mt-2 w-100">بازگشت به لیست</a>
         </div>
     </div>
 </div>

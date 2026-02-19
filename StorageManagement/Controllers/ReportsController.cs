@@ -5,7 +5,6 @@ using StorageManagement.Enums;
 using StorageManagement.ViewModels;
 using ClosedXML.Excel;
 
-
 namespace StorageManagement.Controllers;
 
 public class ReportsController(StorageContext context) : Controller
@@ -50,7 +49,7 @@ public class ReportsController(StorageContext context) : Controller
                 return BadRequest();
         }
 
-        var fileName = $"{vm.ReportType}_{DateTime.UtcNow:yyyyMMddHHmm}.xlsx";
+        var fileName = $"گزارش_{vm.ReportType}_{DateTime.UtcNow:yyyyMMddHHmm}.xlsx";
 
         return File(
             file,
@@ -64,13 +63,16 @@ public class ReportsController(StorageContext context) : Controller
         var products = await context.Products.ToListAsync();
 
         using var wb = new XLWorkbook();
-        var ws = wb.Worksheets.Add("All Inventory");
+        var ws = wb.Worksheets.Add("تمام موجودی");
 
-        ws.Cell(1, 1).Value = "Name";
-        ws.Cell(1, 2).Value = "Category";
-        ws.Cell(1, 3).Value = "Quantity";
-        ws.Cell(1, 4).Value = "Minimum Quantity";
-        ws.Cell(1, 5).Value = "Last Out Of Stock";
+        ws.Cell(1, 1).Value = "نام محصول";
+        ws.Cell(1, 2).Value = "دسته‌بندی";
+        ws.Cell(1, 3).Value = "تعداد";
+        ws.Cell(1, 4).Value = "حداقل تعداد";
+        ws.Cell(1, 5).Value = "قیمت";
+        ws.Cell(1, 6).Value = "تاریخ انقضا";
+        ws.Cell(1, 7).Value = "محل نگهداری";
+        ws.Cell(1, 8).Value = "آخرین تاریخ تمام‌شدن موجودی";
 
         int row = 2;
         foreach (var p in products)
@@ -79,7 +81,30 @@ public class ReportsController(StorageContext context) : Controller
             ws.Cell(row, 2).Value = p.Category;
             ws.Cell(row, 3).Value = p.Quantity;
             ws.Cell(row, 4).Value = p.MinimumQuantity;
-            ws.Cell(row, 5).Value = p.LastOutOfStockDate;
+            ws.Cell(row, 5).Value = p.Price;
+            ws.Cell(row, 6).Value = p.ExpirationDate;
+            ws.Cell(row, 7).Value = p.Location;
+            ws.Cell(row, 8).Value = p.LastOutOfStockDate;
+
+            // Highlighting logic
+            if (p.Quantity == 0)
+            {
+                ws.Row(row).Style.Fill.BackgroundColor = XLColor.Red;
+            }
+            else if (p.Quantity <= p.MinimumQuantity)
+            {
+                ws.Row(row).Style.Fill.BackgroundColor = XLColor.Yellow;
+            }
+
+            // Expired or near expiry
+            if (p.ExpirationDate.HasValue)
+            {
+                if (p.ExpirationDate.Value < DateTime.Today)
+                    ws.Row(row).Style.Fill.BackgroundColor = XLColor.LightPink;
+                else if (p.ExpirationDate.Value <= DateTime.Today.AddDays(7))
+                    ws.Row(row).Style.Fill.BackgroundColor = XLColor.LightYellow;
+            }
+
             row++;
         }
 
@@ -97,12 +122,15 @@ public class ReportsController(StorageContext context) : Controller
             .ToListAsync();
 
         using var wb = new XLWorkbook();
-        var ws = wb.Worksheets.Add("Low Stock");
+        var ws = wb.Worksheets.Add("موجودی کم");
 
-        ws.Cell(1, 1).Value = "Name";
-        ws.Cell(1, 2).Value = "Category";
-        ws.Cell(1, 3).Value = "Quantity";
-        ws.Cell(1, 4).Value = "Minimum Quantity";
+        ws.Cell(1, 1).Value = "نام محصول";
+        ws.Cell(1, 2).Value = "دسته‌بندی";
+        ws.Cell(1, 3).Value = "تعداد";
+        ws.Cell(1, 4).Value = "حداقل تعداد";
+        ws.Cell(1, 5).Value = "قیمت";
+        ws.Cell(1, 6).Value = "تاریخ انقضا";
+        ws.Cell(1, 7).Value = "محل نگهداری";
 
         int row = 2;
         foreach (var p in products)
@@ -111,6 +139,28 @@ public class ReportsController(StorageContext context) : Controller
             ws.Cell(row, 2).Value = p.Category;
             ws.Cell(row, 3).Value = p.Quantity;
             ws.Cell(row, 4).Value = p.MinimumQuantity;
+            ws.Cell(row, 5).Value = p.Price;
+            ws.Cell(row, 6).Value = p.ExpirationDate;
+            ws.Cell(row, 7).Value = p.Location;
+            // Highlighting logic
+            if (p.Quantity == 0)
+            {
+                ws.Row(row).Style.Fill.BackgroundColor = XLColor.Red;
+            }
+            else if (p.Quantity <= p.MinimumQuantity)
+            {
+                ws.Row(row).Style.Fill.BackgroundColor = XLColor.Yellow;
+            }
+
+            // Expired or near expiry
+            if (p.ExpirationDate.HasValue)
+            {
+                if (p.ExpirationDate.Value < DateTime.Today)
+                    ws.Row(row).Style.Fill.BackgroundColor = XLColor.LightPink;
+                else if (p.ExpirationDate.Value <= DateTime.Today.AddDays(7))
+                    ws.Row(row).Style.Fill.BackgroundColor = XLColor.LightYellow;
+            }
+
             row++;
         }
 
@@ -130,9 +180,12 @@ public class ReportsController(StorageContext context) : Controller
         using var wb = new XLWorkbook();
         var ws = wb.Worksheets.Add(category);
 
-        ws.Cell(1, 1).Value = "Name";
-        ws.Cell(1, 2).Value = "Quantity";
-        ws.Cell(1, 3).Value = "Minimum Quantity";
+        ws.Cell(1, 1).Value = "نام محصول";
+        ws.Cell(1, 2).Value = "تعداد";
+        ws.Cell(1, 3).Value = "حداقل تعداد";
+        ws.Cell(1, 4).Value = "قیمت";
+        ws.Cell(1, 5).Value = "تاریخ انقضا";
+        ws.Cell(1, 6).Value = "محل نگهداری";
 
         int row = 2;
         foreach (var p in products)
@@ -140,6 +193,35 @@ public class ReportsController(StorageContext context) : Controller
             ws.Cell(row, 1).Value = p.Name;
             ws.Cell(row, 2).Value = p.Quantity;
             ws.Cell(row, 3).Value = p.MinimumQuantity;
+            ws.Cell(row, 4).Value = p.Price;
+            ws.Cell(row, 5).Value = p.ExpirationDate;
+            ws.Cell(row, 6).Value = p.Location;
+
+            if (p.ExpirationDate.HasValue && p.ExpirationDate.Value <= DateTime.Today.AddDays(7))
+            {
+                ws.Row(row).Style.Fill.BackgroundColor = XLColor.LightPink;
+            }
+
+            // Highlighting logic
+            if (p.Quantity == 0)
+            {
+                ws.Row(row).Style.Fill.BackgroundColor = XLColor.Red;
+            }
+            else if (p.Quantity <= p.MinimumQuantity)
+            {
+                ws.Row(row).Style.Fill.BackgroundColor = XLColor.Yellow;
+            }
+
+            // Expired or near expiry
+            if (p.ExpirationDate.HasValue)
+            {
+                if (p.ExpirationDate.Value < DateTime.Today)
+                    ws.Row(row).Style.Fill.BackgroundColor = XLColor.LightPink;
+                else if (p.ExpirationDate.Value <= DateTime.Today.AddDays(7))
+                    ws.Row(row).Style.Fill.BackgroundColor = XLColor.LightYellow;
+            }
+
+
             row++;
         }
 
@@ -159,12 +241,12 @@ public class ReportsController(StorageContext context) : Controller
             .ToListAsync();
 
         using var wb = new XLWorkbook();
-        var ws = wb.Worksheets.Add("Operations");
+        var ws = wb.Worksheets.Add("عملیات محصول");
 
-        ws.Cell(1, 1).Value = "Date";
-        ws.Cell(1, 2).Value = "Product";
-        ws.Cell(1, 3).Value = "Change Amount";
-        ws.Cell(1, 4).Value = "Description";
+        ws.Cell(1, 1).Value = "تاریخ";
+        ws.Cell(1, 2).Value = "نام محصول";
+        ws.Cell(1, 3).Value = "تغییر تعداد";
+        ws.Cell(1, 4).Value = "توضیحات";
 
         int row = 2;
         foreach (var o in operations)
@@ -173,6 +255,13 @@ public class ReportsController(StorageContext context) : Controller
             ws.Cell(row, 2).Value = o.Product.Name;
             ws.Cell(row, 3).Value = o.ChangeAmount;
             ws.Cell(row, 4).Value = o.Description;
+
+            // Green for additions, red for removals
+            if (o.ChangeAmount > 0)
+                ws.Row(row).Style.Fill.BackgroundColor = XLColor.LightGreen;
+            else if (o.ChangeAmount < 0)
+                ws.Row(row).Style.Fill.BackgroundColor = XLColor.LightCoral;
+
             row++;
         }
 
@@ -182,6 +271,4 @@ public class ReportsController(StorageContext context) : Controller
         wb.SaveAs(stream);
         return stream.ToArray();
     }
-
-
 }
