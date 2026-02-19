@@ -43,35 +43,55 @@
             white-space: nowrap;
             padding: 10px 12px;
             border-bottom: 1px solid #444;
+            position: relative;
         }
 
         #ticker {
             display: inline-block;
-            animation: scroll 15s linear infinite;
+            white-space: nowrap;
         }
 
-        @@keyframes scroll {
+        @@keyframes scrollTicker {
             from {
-                transform: translateX(-100%);
+                transform: translateX(100%);
             }
 
             to {
-                transform: translateX(100%);
+                transform: translateX(-100%);
             }
         }
 
+        /* Expanded section */
         #lowStockContent {
-            overflow: hidden;
             max-height: 0;
-            transition: max-height 0.8s ease, opacity 0.4s ease;
+            overflow: hidden;
+            transition: max-height 0.5s ease, opacity 0.3s ease;
             opacity: 0;
             padding: 0 12px;
         }
 
         #lowStockBar.expanded #lowStockContent {
-            max-height: 400px;
+            max-height: 350px; /* fixed height */
+            overflow-y: auto;
             opacity: 1;
             padding-bottom: 12px;
+        }
+
+        #lowStockContent ul {
+            padding-right: 20px;
+        }
+
+        #lowStockContent li {
+            margin-bottom: 6px;
+        }
+
+        #lowStockContent::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #lowStockContent::-webkit-scrollbar-thumb {
+            background: #555;
+            border-radius: 3px;
         }
     </style>
 }
@@ -104,7 +124,6 @@
             </div>
         </div>
 
-        <!-- منقضی شده -->
         <div class="col-md-3">
             <div class="card shadow-sm h-100" style="background-color:#3a1f1f;">
                 <div class="card-body d-flex justify-content-between align-items-center">
@@ -119,7 +138,6 @@
             </div>
         </div>
 
-        <!-- در حال انقضا -->
         <div class="col-md-3">
             <div class="card shadow-sm h-100" style="background-color:#3a321f;">
                 <div class="card-body d-flex justify-content-between align-items-center">
@@ -135,14 +153,15 @@
         </div>
     </div>
 
-    <!-- نوار هشدار موجودی کم -->
+    <!-- LOW STOCK BAR -->
     @if (Model.LowStockProducts.Any())
     {
         <div id="lowStockBar" class="mb-4">
 
             <div id="tickerWrapper">
                 <div id="ticker">
-                    @ViewBag.LowStockTicker
+                    <span id="tickerContent">@ViewBag.LowStockTicker</span>
+                    <span>@ViewBag.LowStockTicker</span>
                 </div>
             </div>
 
@@ -181,9 +200,7 @@
                             }
                         </li>
                     }
-
                 </ul>
-
             </div>
         </div>
     }
@@ -194,7 +211,6 @@
             <h5 class="mb-3">دانلود گزارش‌ها</h5>
 
             <form asp-controller="Reports" asp-action="Download" method="post">
-
                 <div class="mb-3">
                     <label class="form-label">نوع گزارش</label>
                     <select id="reportType" name="ReportType"
@@ -239,10 +255,21 @@
 @section Scripts {
     <script>
         const bar = document.getElementById('lowStockBar');
+
         if (bar) {
             bar.addEventListener('click', () => {
                 bar.classList.toggle('expanded');
             });
+
+            // Constant speed ticker
+            const ticker = document.getElementById('ticker');
+            const content = document.getElementById('tickerContent');
+
+            const speed = 80; // pixels per second
+            const contentWidth = content.offsetWidth;
+            const duration = contentWidth / speed;
+
+            ticker.style.animation = `scrollTicker ${duration}s linear infinite`;
         }
 
         function onReportTypeChange() {
